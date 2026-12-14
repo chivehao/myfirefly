@@ -9,6 +9,9 @@ draft: false
 tags: ["AI", "编码助手", "本地大模型", "Java", "Vue", "IntelliJ IDEA", "Ollama", "Continue", "MoE"]
 ---
 
+> [!TIP] 温馨提示
+> 当前文章方案已过期，实际在使用大语言模型(LLM)辅助开发的时候，往往都是直接使用的 Coding Plan 或者 API 这种云端服务，辅助开发的大语言模型智能程度，最低也需要达到 DeepSeek V4 flash 0423 的智能程度，才能有效辅助代码实现，但也需要开发人员能向大语言模型讲清楚具体的实现步骤。
+
 # 描述
 
 在RTX 4050 Laptop 6GB显存 + IntelliJ IDEA环境下，如何通过Ollama、Continue和微调后的Qwen模型，实现一个免费、私密、支持Agent模式的本地AI编程助手。
