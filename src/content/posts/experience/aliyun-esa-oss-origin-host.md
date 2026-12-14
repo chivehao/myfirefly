@@ -4,7 +4,7 @@ published: 2026-10-02
 description: '记录使用阿里云 ESA 加速 OSS 文件时，DNS 记录、回源 HOST 和临时 URL 域名之间的配置关系。'
 image: 'api'
 category: '经验总结'
-tags: ["阿里云", "ESA", "OSS", "CDN", "Cloudreve"]
+tags: ["阿里云", "ESA", "OSS", "CDN"]
 draft: false
 ---
 
