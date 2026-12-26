@@ -32,6 +32,16 @@ export const projects: ProjectItem[] = [
         tags: ["太空工程师", "游戏", "脚本"],
         status: "finished",
     },
+    {
+        id: "se-script-myshop",
+        type: "opensource",
+        title: "MyShop",
+        description: "太空工程师的商店脚本，支持自己卖货、添加收购单，让SE实现卖货自由。",
+        url: "https://github.com/se-scripts/myshop",
+        cover: "/assets/images/projects/myshop.webp",
+        tags: ["太空工程师", "商店", "脚本"],
+        status: "active",
+    },
     // {
     //     id: "endfield-novel",
     //     type: "novel",
