@@ -51,6 +51,6 @@ export const LinkPresets: { [key in LinkPreset]: NavBarLink } = {
 	[LinkPreset.Projects]: {
 		name: "项目",
 		url: "/projects/",
-		icon: "mingcute:diary-fill",
+		icon: "material-symbols:rocket-launch",
 	},
 };

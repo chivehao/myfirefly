@@ -1,0 +1,9 @@
+/* 卡片列表通用网格：auto-fit 自动换列并让现有卡片铺满整行，列宽下限由页面通过 --card-grid-min-width 指定 */
+.card-grid {
+	display: grid;
+	grid-template-columns: repeat(
+		auto-fit,
+		minmax(var(--card-grid-min-width, 320px), 1fr)
+	);
+	gap: 1rem;
+}

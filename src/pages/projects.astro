@@ -1,201 +1,314 @@
 ---
-import {type ProjectItem, projects} from "@/content/config/project.config.ts";
-import {i18n} from "@i18n/translation.ts";
 import I18nKey from "@i18n/i18nKey.ts";
+import { i18n } from "@i18n/translation.ts";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-const openSourceProjects: ProjectItem[] = projects.filter(p => p.type === "opensource");
-const novelProjects: ProjectItem[] = projects.filter(p => p.type === "novel");
----
-<MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <section class="projects-section">
-                <!-- 开源项目 -->
-                <div class="projects-group">
-                    <h2>开源项目</h2>
-                    <div class="projects-grid">
-                        {openSourceProjects.map(project => (
-                                <article class="project-card">
-                                    {project.cover && <img src={project.cover} alt={project.title} class="cover" loading="lazy" />}
-                                    <div class="info">
-                                        <div class="title-status">
-                                            <h3>{project.title}</h3>
-                                            {project.status && <span class={`status ${project.status}`}>{project.status}</span>}
-                                        </div>
-                                        <p class="desc">{project.description}</p>
-                                        {project.tags && (
-                                                <ul class="tags">
-                                                    {project.tags.map(tag => <li>{tag}</li>)}
-                                                </ul>
-                                        )}
-                                        <footer>
-                                            {project.url && (
-                                                    <a href={project.url} target="_blank" class="btn"  target="_blank">查看详情 →</a>
-                                            )}
-                                        </footer>
-                                    </div>
-                                </article>
-                        ))}
-                    </div>
-                </div>
+import { Icon } from "astro-icon/components";
+import ProjectCard from "@/components/pages/projects/ProjectCard.astro";
+import { type ProjectItem, projects } from "@/content/config/project.config.ts";
+import {
+	getProjectStatusMeta,
+	PROJECT_STATUS_KEYS,
+} from "@/utils/project-utils.ts";
+import "@/styles/pages/common.css";
+import "@/styles/pages/card-grid.css";
 
-                {novelProjects.length > 0 && (
-                    <!-- 小说项目 -->
-                    <div class="projects-group">
-                        <h2>小说项目</h2>
-                        <div class="projects-grid">
-                            {novelProjects.map(project => (
-                                    <article class="project-card novel">
-                                        {project.cover && <img src={project.cover} alt={project.title} class="cover" loading="lazy" />}
-                                        <div class="info">
-                                            <div class="title-status">
-                                                <h3>{project.title}</h3>
-                                                {project.status && <span class={`status ${project.status}`}>{project.status}</span>}
-                                            </div>
-                                            <p class="desc">{project.description}</p>
-                                            {project.tags && (
-                                                    <ul class="tags">
-                                                        {project.tags.map(tag => <li>{tag}</li>)}
-                                                    </ul>
-                                            )}
-                                            <footer>
-                                                {project.url && '#' !== project.url ? (
-                                                        <a href={project.url} class="btn" target="_blank">查看详情 →</a>
-                                                ) : (<span class="disabled-btn">项目未就绪</span>)}
-                                            </footer>
-                                        </div>
-                                    </article>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </section>
-        </div>
-    </div>
+const title = i18n(I18nKey.projects);
+const description = i18n(I18nKey.projectsDescription);
+
+const groupOrder = ["opensource", "novel"] as const;
+const groupLabels: Record<(typeof groupOrder)[number], string> = {
+	opensource: i18n(I18nKey.projectOpenSource),
+	novel: i18n(I18nKey.projectNovel),
+};
+
+const projectGroups = groupOrder
+	.map((type) => ({
+		type,
+		label: groupLabels[type],
+		items: projects.filter((project) => project.type === type),
+	}))
+	.filter((group) => group.items.length > 0);
+
+// 只展示当前项目实际存在的状态，避免出现必然无结果的筛选项
+const statusFilters = PROJECT_STATUS_KEYS.filter((key) =>
+	projects.some((project) => project.status === key),
+).map((key) => ({ key, ...getProjectStatusMeta(key) }));
+
+const getProjectSearchText = (project: ProjectItem) =>
+	[project.title, project.description, ...(project.tags ?? [])]
+		.join(" ")
+		.toLowerCase();
+---
+<MainGridLayout title={title} description={description}>
+	<section class="page-shell projects-shell">
+		<!-- 标题面板 -->
+		<header class="card-base page-header">
+			<div class="page-heading">
+				<div class="page-icon" aria-hidden="true">
+					<Icon name="material-symbols:rocket-launch" />
+				</div>
+				<div>
+					<h1>{title}</h1>
+					{description && <p>{description}</p>}
+				</div>
+			</div>
+			<div class="page-count" aria-label={`${projects.length} ${title}`}>
+				<Icon name="material-symbols:rocket-launch" />
+				<strong>{projects.length}</strong>
+				<span>{title}</span>
+			</div>
+
+			<!-- 搜索 + 状态筛选（标题面板内，整行） -->
+			{projects.length > 0 && (
+				<project-filter class="project-filter">
+					<div class="relative mb-3">
+						<Icon
+							name="material-symbols:search"
+							class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-neutral-400 dark:text-neutral-500"
+						/>
+						<input
+							type="search"
+							data-project-search
+							aria-label={i18n(I18nKey.projectSearch)}
+							placeholder={i18n(I18nKey.projectSearch)}
+							autocomplete="off"
+							class="w-full rounded-xl border border-[var(--line-divider)] bg-transparent py-2 pl-10 pr-4 text-sm text-neutral-900 outline-none transition-all duration-200 placeholder:text-neutral-400 focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] dark:text-neutral-100 dark:placeholder:text-neutral-500"
+						/>
+					</div>
+					<div
+						class="flex flex-wrap items-center gap-2"
+						role="group"
+						aria-label={title}
+					>
+						<button
+							type="button"
+							data-status="all"
+							class="filter-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
+							data-active
+							aria-pressed="true"
+						>
+							{i18n(I18nKey.all)}
+						</button>
+						{statusFilters.map((status) => (
+							<button
+								type="button"
+								data-status={status.key}
+								class="filter-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
+								aria-pressed="false"
+							>
+								{status.icon && (
+									<Icon name={status.icon} class="text-base" />
+								)}
+								{status.label}
+							</button>
+						))}
+					</div>
+				</project-filter>
+			)}
+		</header>
+
+		<!-- 内容面板：项目卡片网格 -->
+		{projectGroups.length > 0 ? (
+			<div class="projects-groups">
+				{projectGroups.map((group) => (
+					<section class="projects-group" data-project-group={group.type}>
+						<div class="projects-group-heading">
+							<h2>{group.label}</h2>
+							<span>{group.items.length}</span>
+						</div>
+						<div class="card-grid" style="--card-grid-min-width: 300px">
+							{group.items.map((project) => (
+								<ProjectCard
+									project={project}
+									searchText={getProjectSearchText(project)}
+								/>
+							))}
+						</div>
+					</section>
+				))}
+
+				<!-- 筛选无结果空态 -->
+				<div
+					class="projects-empty flex-col items-center justify-center py-12 text-center text-neutral-400 dark:text-neutral-500"
+					data-project-empty
+					role="status"
+					aria-live="polite"
+					style="display: none"
+				>
+					<Icon name="material-symbols:search-off-rounded" class="text-4xl" />
+					<p class="mt-3 text-sm">{i18n(I18nKey.projectNoResults)}</p>
+				</div>
+			</div>
+		) : (
+			<div class="card-base flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
+				<Icon name="material-symbols:rocket-launch" class="text-6xl opacity-50" />
+				<p class="mt-4 text-lg">{i18n(I18nKey.projectEmpty)}</p>
+			</div>
+		)}
+	</section>
+
+	<script slot="head" is:inline>
+		if (!customElements.get("project-filter")) {
+			class ProjectFilter extends HTMLElement {
+				selectedStatus = "all";
+
+				connectedCallback() {
+					this.addEventListener("click", this.handleClick);
+					this.addEventListener("input", this.handleInput);
+				}
+
+				disconnectedCallback() {
+					this.removeEventListener("click", this.handleClick);
+					this.removeEventListener("input", this.handleInput);
+				}
+
+				handleClick(event) {
+					const target = event.target;
+					const button =
+						target instanceof Element
+							? target.closest("button[data-status]")
+							: null;
+					if (!button || !this.contains(button)) return;
+
+					this.selectedStatus = button.dataset.status || "all";
+					this.querySelectorAll("button[data-status]").forEach((item) => {
+						const isSelected = item === button;
+						item.toggleAttribute("data-active", isSelected);
+						item.setAttribute("aria-pressed", String(isSelected));
+					});
+					this.applyFilters();
+				}
+
+				handleInput() {
+					this.applyFilters();
+				}
+
+				applyFilters() {
+					const shell = this.closest(".projects-shell");
+					if (!shell) return;
+
+					const input = this.querySelector("[data-project-search]");
+					const query =
+						input instanceof HTMLInputElement
+							? input.value.toLowerCase().trim()
+							: "";
+					const cards = shell.querySelectorAll(".project-card");
+					let visibleCount = 0;
+
+					cards.forEach((card) => {
+						const statusMatch =
+							this.selectedStatus === "all" ||
+							card.dataset.status === this.selectedStatus;
+						const searchMatch =
+							!query ||
+							(card.dataset.search || "").includes(query);
+						const visible = statusMatch && searchMatch;
+						card.style.display = visible ? "" : "none";
+						if (visible) visibleCount += 1;
+					});
+
+					shell
+						.querySelectorAll("[data-project-group]")
+						.forEach((group) => {
+							const hasVisibleCard = Array.from(
+								group.querySelectorAll(".project-card"),
+							).some((card) => card.style.display !== "none");
+							group.style.display = hasVisibleCard ? "" : "none";
+						});
+
+					const empty = shell.querySelector("[data-project-empty]");
+					if (empty instanceof HTMLElement) {
+						empty.style.display = visibleCount > 0 ? "none" : "flex";
+					}
+				}
+			}
+			customElements.define("project-filter", ProjectFilter);
+		}
+	</script>
 </MainGridLayout>
 
-
 <style>
-    .projects-section {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-    }
+	.projects-shell {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
 
-    .projects-group h2 {
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
-    }
+	.project-filter {
+		grid-column: 1 / -1;
+	}
 
-    /* 网格布局 */
-    .projects-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 1rem;
-    }
+	.filter-pill {
+		border: 1px solid transparent;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		transition:
+			background-color 0.2s,
+			color 0.2s,
+			border-color 0.2s;
+		cursor: pointer;
+	}
 
-    /* 卡片样式 */
-    .project-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        background: #f8fafc;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
+	.filter-pill:hover {
+		background: var(--btn-regular-bg-hover);
+	}
 
-    .project-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
-    }
+	.filter-pill[data-active] {
+		background: var(--primary);
+		color: #fff;
+	}
 
-    /* 封面图片 */
-    .cover {
-        width: 100%;
-        height: 140px;
-        object-fit: cover;
-        display: block;
-    }
+	:global(:root.dark) .filter-pill[data-active] {
+		color: rgb(0 0 0 / 70%);
+	}
 
-    /* 项目信息 */
-    .info {
-        padding: 0.8rem 1rem;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
+	.filter-pill:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
 
-    /* 标题 + 状态靠右 */
-    .title-status {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
+	.projects-groups {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
 
-    .info h3 {
-        margin: 0;
-        font-size: 1.1rem;
-    }
+	.projects-group-heading {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-bottom: 0.75rem;
+		padding-inline: 0.25rem;
+	}
 
-    .desc {
-        margin: 0.5rem 0;
-        font-size: 0.9rem;
-        color: #555;
-    }
+	.projects-group-heading h2 {
+		margin: 0;
+		color: rgb(0 0 0 / 90%);
+		font-size: 1.25rem;
+		font-weight: 700;
+		line-height: 1.4;
+	}
 
-    /* 标签，默认隐藏，hover 显示 */
-    .tags {
-        display: flex;
-        gap: 6px;
-        padding: 0;
-        list-style: none;
-        margin: 0.5rem 0;
-        opacity: 0;
-        transition: opacity 0.2s;
-    }
+	:global(:root.dark) .projects-group-heading h2 {
+		color: rgb(255 255 255 / 90%);
+	}
 
-    .project-card:hover .tags {
-        opacity: 1;
-    }
+	.projects-group-heading > span {
+		display: inline-flex;
+		min-width: 1.5rem;
+		height: 1.5rem;
+		align-items: center;
+		justify-content: center;
+		padding: 0 0.45rem;
+		border-radius: 999px;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
 
-    .tags li {
-        font-size: 12px;
-        background: #eee;
-        padding: 2px 6px;
-        border-radius: 4px;
-    }
-
-    /* 按钮 */
-    .btn {
-        color: #007acc;
-        text-decoration: none;
-        font-size: 0.9rem;
-    }
-
-    .btn:hover {
-        text-decoration: underline;
-    }
-
-    /* 状态 */
-    .status {
-        font-size: 0.8rem;
-        padding: 2px 6px;
-        border-radius: 4px;
-    }
-
-    .status.active {
-        color: green;
-    }
-    .status.paused {
-        color: orange;
-    }
-    .status.finished {
-        color: gray;
-    }
-
-    /* 小说卡片背景 */
-    .project-card.novel {
-        background: #fff7ed;
-    }
+	.projects-empty {
+		border: 1px dashed var(--line-divider);
+		border-radius: var(--radius-large);
+	}
 </style>

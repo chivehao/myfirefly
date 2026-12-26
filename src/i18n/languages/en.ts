@@ -34,6 +34,19 @@ export const en: Translation = {
 	[Key.friends]: "Friends",
 	[Key.friendsDescription]:
 		"Here are my friends, welcome to visit and communicate with each other",
+	[Key.projects]: "Projects",
+	[Key.projectsDescription]:
+		"A collection of projects I have built and contributed to.",
+	[Key.projectSearch]: "Search projects by name, description, or tag…",
+	[Key.projectEmpty]: "No projects yet",
+	[Key.projectNoResults]: "No projects match your filters",
+	[Key.projectOpenSource]: "Open Source",
+	[Key.projectNovel]: "Novels",
+	[Key.projectStatusActive]: "Active",
+	[Key.projectStatusPaused]: "Paused",
+	[Key.projectStatusFinished]: "Finished",
+	[Key.projectVisit]: "View Project",
+	[Key.projectNotReady]: "Coming Soon",
 	[Key.guestbook]: "Guestbook",
 	[Key.guestbookDescription]:
 		"Welcome to leave your mark here, share your thoughts and suggestions",

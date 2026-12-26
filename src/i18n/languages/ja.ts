@@ -34,6 +34,19 @@ export const ja: Translation = {
 	[Key.friends]: "友達",
 	[Key.friendsDescription]:
 		"ここは私の友達です、お互いに訪問して交流することを歓迎します",
+	[Key.projects]: "プロジェクト",
+	[Key.projectsDescription]:
+		"これまでに開発・参加してきたプロジェクトの一覧です。",
+	[Key.projectSearch]: "プロジェクト名・説明・タグを検索…",
+	[Key.projectEmpty]: "プロジェクトはまだありません",
+	[Key.projectNoResults]: "条件に合うプロジェクトが見つかりません",
+	[Key.projectOpenSource]: "オープンソース",
+	[Key.projectNovel]: "小説プロジェクト",
+	[Key.projectStatusActive]: "活動中",
+	[Key.projectStatusPaused]: "一時停止",
+	[Key.projectStatusFinished]: "完了",
+	[Key.projectVisit]: "プロジェクトを見る",
+	[Key.projectNotReady]: "準備中",
 	[Key.guestbook]: "ゲストブック",
 	[Key.guestbookDescription]:
 		"ここに足跡を残して、あなたの考えや提案を共有してください",

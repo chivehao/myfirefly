@@ -1,0 +1,188 @@
+---
+import I18nKey from "@i18n/i18nKey.ts";
+import { i18n } from "@i18n/translation.ts";
+import { Icon } from "astro-icon/components";
+import type { ProjectItem } from "@/content/config/project.config.ts";
+import { getProjectStatusMeta } from "@/utils/project-utils.ts";
+
+interface Props {
+	project: ProjectItem;
+	searchText?: string;
+}
+
+const { project, searchText = "" } = Astro.props;
+const { title, description, url, cover, tags = [], status } = project;
+
+const trimmedUrl = url?.trim();
+const externalUrl = trimmedUrl && trimmedUrl !== "#" ? trimmedUrl : undefined;
+const statusMeta = status ? getProjectStatusMeta(status) : null;
+
+// 标签只显示前 N 个，超出折叠成 +N
+const maxTags = 2;
+const visibleTags = tags.slice(0, maxTags);
+const hiddenTagCount = Math.max(tags.length - visibleTags.length, 0);
+---
+
+<article
+	class:list={[
+		"project-card post-card-wrapper group card-base relative flex w-full flex-col overflow-hidden",
+		externalUrl ? "" : "is-unavailable",
+	]}
+	data-status={status ?? ""}
+	data-tags={tags.join(",")}
+	data-search={searchText.toLowerCase()}
+>
+	<a
+		href={externalUrl}
+		target={externalUrl ? "_blank" : undefined}
+		rel={externalUrl ? "noopener noreferrer" : undefined}
+		aria-label={title}
+		class:list={[
+			"project-card-image relative mx-4 mt-4 block aspect-[2/1] overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-800",
+			externalUrl &&
+				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--card-bg)]",
+		]}
+	>
+		{cover ? (
+			<img
+				src={cover}
+				alt={title}
+				loading="lazy"
+				decoding="async"
+				class:list={[
+					"h-full w-full object-cover transition-transform duration-300",
+					externalUrl && "group-hover:scale-110",
+				]}
+			/>
+		) : (
+			<div class="flex h-full w-full items-center justify-center">
+				<Icon
+					name="material-symbols:rocket-launch"
+					class="text-6xl text-neutral-400 dark:text-neutral-500"
+				/>
+			</div>
+		)}
+
+		{externalUrl && (
+			<>
+				<div class="pointer-events-none absolute inset-0 z-10 bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+				<div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+					<Icon
+						name="material-symbols:chevron-right-rounded"
+						class="scale-50 text-5xl text-white opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-100"
+					/>
+				</div>
+			</>
+		)}
+
+		<!-- 状态徽标覆盖在封面右上角 -->
+		{statusMeta && (
+			<span
+				class:list={[
+					"absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur-md",
+					statusMeta.coverClassName,
+				]}
+			>
+				{statusMeta.icon && <Icon name={statusMeta.icon} class="text-sm" />}
+				{statusMeta.label}
+			</span>
+		)}
+	</a>
+
+	<div class="post-card-content flex min-h-0 flex-1 flex-col p-4">
+		<a
+			href={externalUrl}
+			target={externalUrl ? "_blank" : undefined}
+			rel={externalUrl ? "noopener noreferrer" : undefined}
+			class:list={[
+				"post-card-title line-clamp-1 min-w-0 flex-1 text-[1.3rem] font-bold leading-7 text-black/90 transition-colors dark:text-white/90",
+				externalUrl ? "hover:text-[var(--primary)]" : "cursor-default",
+			]}
+		>
+			{title}
+		</a>
+
+		{visibleTags.length > 0 && (
+			<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+				<div class="flex min-w-0 items-center">
+					<div class="meta-icon">
+						<Icon
+							name="material-symbols:tag-rounded"
+							class="text-xl"
+						/>
+					</div>
+					<span class="flex flex-row flex-nowrap items-center">
+						{visibleTags.map((tag, i) => (
+							<span class="flex items-center">
+								{i !== 0 && (
+									<span class="mx-1.5 text-sm font-medium text-[var(--meta-divider)]">
+										/
+									</span>
+								)}
+								<span class="text-50 whitespace-nowrap text-sm font-medium">
+									{tag}
+								</span>
+							</span>
+						))}
+						{hiddenTagCount > 0 && (
+							<span class="text-50 ml-1.5 text-sm font-medium">
+								+{hiddenTagCount}
+							</span>
+						)}
+					</span>
+				</div>
+			</div>
+		)}
+
+		{description && (
+			<p
+				class="description mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400"
+				title={description}
+			>
+				{description}
+			</p>
+		)}
+
+		<div class="mt-auto flex items-center pt-4">
+			{externalUrl ? (
+				<a
+					href={externalUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="project-link inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+				>
+					<Icon
+						name="material-symbols:arrow-outward-rounded"
+						class="text-base"
+					/>
+					{i18n(I18nKey.projectVisit)}
+				</a>
+			) : (
+				<span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-regular-bg)] px-3 py-1.5 text-sm font-medium text-[var(--content-meta)]">
+					<Icon name="material-symbols:schedule" class="text-base" />
+					{i18n(I18nKey.projectNotReady)}
+				</span>
+			)}
+		</div>
+	</div>
+</article>
+
+<style>
+	.project-link {
+		color: var(--primary);
+		background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+	}
+
+	.project-link:hover {
+		background-color: color-mix(in srgb, var(--primary) 22%, transparent);
+	}
+
+	.project-link:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+
+	.is-unavailable .project-card-image {
+		opacity: 0.85;
+	}
+</style>
