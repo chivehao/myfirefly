@@ -40,7 +40,7 @@ export const projects: ProjectItem[] = [
         url: "https://github.com/se-scripts/myshop",
         cover: "/assets/images/projects/myshop.webp",
         tags: ["太空工程师", "商店", "脚本"],
-        status: "active",
+        status: "finished",
     },
     // {
     //     id: "endfield-novel",
